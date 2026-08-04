@@ -84,9 +84,11 @@ Done when the lockfile is regenerated and `git diff "$TARGET" -- package-lock.js
 ### 4. Confirm every pin
 
 ```sh
-npm ci
+npm ci --omit=dev
 npm ls <pkg> --all
 ```
+
+Pi installs the branch without dev dependencies, so the pins cover runtime dependencies only; a full `npm ci` fails on dev tooling the mirror lags on, which is not a pin's job.
 
 Run `npm ls` for every `PINS.md` row. Each must show only the pinned version — `overridden` and `deduped` are fine, any other version anywhere in the tree is not. If a lockfile-only pin keeps a nested copy, the lockfile cannot hold it; move it to an override or an exact range and repeat from step 3.
 
