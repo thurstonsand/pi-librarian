@@ -6,6 +6,7 @@ import type {
   AgentSession,
   AgentSessionEvent,
   ModelRuntime,
+  UsageRecord,
 } from "@earendil-works/pi-coding-agent";
 import {
   createAgentSession,
@@ -68,6 +69,7 @@ export interface LibrarianRunOptions {
   // Repo tools plus web tools; provide_results is added per run.
   tools: ToolDefinition[];
   signal: AbortSignal | undefined;
+  appendUsage: (record: UsageRecord) => void;
   onUpdate: ((details: LibrarianRunDetails) => void) | undefined;
 }
 
@@ -140,6 +142,7 @@ export async function runLibrarian(
   const sessionManager = options.continueFrom
     ? await openContinuedSession(options.continueFrom, sessionsDir, options.settings.cacheDir, fail)
     : SessionManager.create(options.settings.cacheDir, sessionsDir);
+  const priorEntryCount = sessionManager.getEntryCount();
   details.runId = sessionManager.getSessionId();
   const debugSessionPath = sessionManager.getSessionFile();
   if (options.settings.pi.debug.persistRuns && debugSessionPath) {
@@ -297,6 +300,21 @@ export async function runLibrarian(
     }
     unsubscribe?.();
     session?.dispose();
+    // Pi's log also retains billable failed replies and compactions that left the model context.
+    for (const entry of sessionManager.getEntries().slice(priorEntryCount)) {
+      const message = entry.type === "message" ? entry.message : undefined;
+      const source =
+        message?.role === "assistant" ? message : entry.type === "usage" ? entry : undefined;
+      const usage = source?.usage ?? (entry.type === "compaction" ? entry.usage : undefined);
+      if (usage && (usage.totalTokens > 0 || usage.cost.total > 0)) {
+        options.appendUsage({
+          kind: "librarian",
+          provider: source?.provider ?? options.model.provider,
+          model: source?.model ?? options.model.id,
+          usage,
+        });
+      }
+    }
     if (details.runId) {
       await appendSearchUsage(options.settings.cacheDir, details.runId, details.trace);
     }

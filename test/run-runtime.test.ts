@@ -108,6 +108,7 @@ describe("runLibrarian", () => {
         createRepoClients(settings, async () => undefined),
       ).tools,
       signal: undefined,
+      appendUsage: vi.fn(),
       onUpdate,
     });
 

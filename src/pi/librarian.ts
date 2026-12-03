@@ -132,6 +132,7 @@ export default function librarianExtension(pi: ExtensionAPI): void {
         settings,
         tools: [...repoTools, ...webTools],
         signal,
+        appendUsage: pi.appendUsage,
         onUpdate: onUpdate
           ? (details) => {
               onUpdate({

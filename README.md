@@ -25,6 +25,8 @@ Every search returns a short digest, 10 results unless the librarian asks for up
 
 ## Usage
 
+The Pi extension requires Pi 1.8.0 or later. Its model usage counts toward the parent session's totals, including usage from runs that stop before returning findings. Continuing a run adds only the new usage.
+
 - Ask pi a question involving other repos; it asks the `librarian`.
 - Ask follow-up questions to earlier librarian runs.
 - `/librarian` attaches the research tools directly to your session for direct tool usage.

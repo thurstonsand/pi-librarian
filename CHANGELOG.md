@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Pi's parent session totals now include Librarian's model usage, even for partial runs. Continuing a run counts only its new usage. The Pi extension requires Pi 1.8.0 or later.
+
 ### Fixed
 
 - `/librarian on` and `/librarian off` confirm with a notification when Pi runs without its terminal UI, such as `pi --mode rpc` under T3 Code, which does not draw the attach entry.

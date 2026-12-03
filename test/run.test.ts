@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { type AssistantMessage, createAssistantMessageEventStream } from "@earendil-works/pi-ai";
-import { ModelRuntime } from "@earendil-works/pi-coding-agent";
+import { ModelRuntime, type UsageRecord } from "@earendil-works/pi-coding-agent";
 import { describe, expect, it, vi } from "vitest";
 import { resolveLibrarianSettings } from "../src/core/settings.ts";
 import { renderFindingsMarkdown } from "../src/pi/results.ts";
@@ -19,7 +19,7 @@ const { sources } = resolveLibrarianSettings(
 );
 
 describe("runLibrarian", () => {
-  it("quotes only text written during a failed continuation", async () => {
+  it("reports only new usage and text on failed or aborted continuations", async () => {
     const cacheDir = await fs.mkdtemp(path.join(os.tmpdir(), "pi-librarian-continuation-"));
     vi.stubEnv("PI_CODING_AGENT_DIR", path.join(cacheDir, "agent"));
     try {
@@ -34,6 +34,9 @@ describe("runLibrarian", () => {
         },
       ];
       let failure = false;
+      let abort: AbortController | undefined;
+      let tokens = 0;
+      const recorded: UsageRecord[] = [];
       modelRuntime.registerProvider("fixture", {
         baseUrl: "http://127.0.0.1:1",
         api: "fixture-api",
@@ -49,23 +52,32 @@ describe("runLibrarian", () => {
             maxTokens: 4000,
           },
         ],
-        streamSimple(model, context) {
+        streamSimple(model) {
           const stream = createAssistantMessageEventStream();
-          const afterTool = context.messages.at(-1)?.role === "toolResult";
-          const reason = afterTool ? "stop" : "toolUse";
+          tokens += 1;
+          const initialText = tokens === 1;
+          const reason = initialText ? "stop" : "toolUse";
           const message: AssistantMessage = {
             role: "assistant",
             api: model.api,
             provider: model.provider,
             model: model.id,
-            content: afterTool
+            content: initialText
               ? [{ type: "text", text: "Text from an earlier invocation." }]
               : reply,
-            usage: { ...cost, totalTokens: 0, cost: { ...cost, total: 0 } },
-            stopReason: failure ? "error" : reason,
+            usage: {
+              ...cost,
+              output: tokens,
+              totalTokens: tokens,
+              cost: { ...cost, output: tokens / 1000, total: tokens / 1000 },
+            },
+            stopReason: abort ? "aborted" : failure ? "error" : reason,
             timestamp: Date.now(),
           };
-          if (failure) {
+          if (abort) {
+            abort.abort();
+            stream.push({ type: "error", reason: "aborted", error: message });
+          } else if (failure) {
             reply = [];
             stream.push({ type: "error", reason: "error", error: message });
           } else {
@@ -86,12 +98,19 @@ describe("runLibrarian", () => {
         settings: resolveLibrarianSettings({ cacheDir }, {}),
         tools: [],
         signal: undefined,
+        appendUsage: (record) => recorded.push(record),
         onUpdate: undefined,
       };
       const initial = await runLibrarian(options);
       const runId = initial.details.runId;
       expect(initial.details.findings?.summary).toBe("The initial invocation succeeded.");
       if (!runId) throw new Error("Initial invocation did not return a run ID");
+      expect(
+        recorded.map(({ kind, provider, model, usage }) => [kind, provider, model, usage.output]),
+      ).toEqual([
+        ["librarian", "fixture", "scripted", 1],
+        ["librarian", "fixture", "scripted", 2],
+      ]);
 
       failure = true;
       reply = [];
@@ -105,6 +124,14 @@ describe("runLibrarian", () => {
       ).rejects.toThrow(
         `Librarian was not able to report findings.\n\nRaw final message:\nCurrent invocation made partial progress.\n\nrun: ${runId}`,
       );
+      expect(recorded.map(({ usage }) => usage.output)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+
+      abort = new AbortController();
+      await expect(
+        runLibrarian({ ...options, query: "Abort", continueFrom: runId, signal: abort.signal }),
+      ).rejects.toThrow(`Librarian run aborted.\n\nrun: ${runId}`);
+      expect(recorded.at(-1)?.usage.output).toBe(11);
+      expect(recorded).toHaveLength(11);
     } finally {
       vi.unstubAllEnvs();
       await fs.rm(cacheDir, { recursive: true });
