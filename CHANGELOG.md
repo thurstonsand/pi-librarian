@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-03
+
 Pi counts Librarian's model usage in the parent session's cost, and `/librarian` confirms attach and detach when Pi runs without its terminal UI.
 
 ### Added
