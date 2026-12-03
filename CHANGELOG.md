@@ -2,9 +2,15 @@
 
 ## [Unreleased]
 
+Pi counts Librarian's model usage in the parent session's cost, and `/librarian` confirms attach and detach when Pi runs without its terminal UI.
+
 ### Added
 
-- Pi's parent session totals now include Librarian's model usage, even for partial runs. Continuing a run counts only its new usage. The Pi extension requires Pi 1.8.0 or later.
+- Pi's parent session totals now include Librarian's model usage, even for runs that stop before returning findings. Continuing a run counts only its new usage.
+
+### Changed
+
+- The Pi extension requires Pi 1.8.0 or later, for the API that reports nested usage to the parent session.
 
 ### Fixed
 
