@@ -83,20 +83,21 @@ run = "biome format --write ."
 
 [tasks.typecheck]
 description = "Type-check TypeScript"
-run = "tsc --noEmit"
+run = ["tsc --noEmit", "tsc -p roam"]
 
 [tasks.test]
 description = "Run tests"
 run = "vitest run"
 
 [tasks.build]
-description = "Compile the pi extension and core, bundle the CLI, and check the fetch worker sits beside its resolvers"
+description = "Compile the pi extension and core, bundle the CLI and the Roam plugin, and check that both load"
 run = [
     "rm -rf dist",
     "tsc -p tsconfig.build.json",
     "tsdown",
     "node scripts/build-roam.mjs",
     "scripts/check-dist.sh",
+    "pi-roam plugin check .",
 ]
 
 [tasks.check]

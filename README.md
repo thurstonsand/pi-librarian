@@ -36,15 +36,13 @@ Expand a Librarian result to see its citations. Working-tree files appear as inl
 
 ## Pi Roam
 
-With [Pi Roam](https://pi.dev/roam) running, install the plugin from a checkout on the server:
+With [Pi Roam](https://pi.dev/roam) running, install the plugin:
 
 ```bash
-mise trust && mise bootstrap
-mise run build
-pi-roam plugin install "$PWD/dist/roam"
+pi-roam plugin install npm:@thurstonsand/pi-librarian
 ```
 
-Roam links the folder. Keep it in place and run `pi-roam apply` after rebuilding. On **each machine where sessions work**, put the matching `librarian` CLI on `PATH` (for a local checkout, `npm link` from the repository root). It uses that machine’s `~/.config/agents/librarian/config.json`, credentials and caches.
+Use 0.14.1 or later. On **each machine where sessions work**, also put the matching `librarian` CLI on `PATH` with `npm install -g @thurstonsand/pi-librarian`. It uses that machine’s `~/.config/agents/librarian/config.json`, credentials and caches.
 
 Ask Pi to “ask the librarian how p-limit handles queued promises.” The main agent gets `librarian__ask` in Code mode. Only the one-shot subagent gets the research instructions. In a Roam answer, a working-tree citation such as `src/app.ts:12` opens the file on the session machine. See [Librarian in Roam](roam/README.md) for model selection, permissions and setup.
 
