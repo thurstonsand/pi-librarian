@@ -42,7 +42,16 @@ With [Pi Roam](https://pi.dev/roam) running, install the plugin:
 pi-roam plugin install npm:@thurstonsand/pi-librarian
 ```
 
-Use 0.14.1 or later. On **each machine where sessions work**, also put the matching `librarian` CLI on `PATH` with `npm install -g @thurstonsand/pi-librarian`. It uses that machine’s `~/.config/agents/librarian/config.json`, credentials and caches.
+If you installed Roam with the pi.dev installer, that command fails with "npm isn't available to this Pi", because those builds include no npm. Install the package with your own npm, then give Roam its folder:
+
+```bash
+npm install --prefix ~/.pi/roam-plugins @thurstonsand/pi-librarian
+pi-roam plugin install ~/.pi/roam-plugins/node_modules/@thurstonsand/pi-librarian
+```
+
+Keep the folder in place. To update, run `npm install --prefix ~/.pi/roam-plugins @thurstonsand/pi-librarian@latest`, then restart Roam with `pi-roam restart`.
+
+Use 0.15.0 or later. On **each machine where sessions work**, also put the matching `librarian` CLI on `PATH` with `npm install -g @thurstonsand/pi-librarian`. It uses that machine’s `~/.config/agents/librarian/config.json`, credentials and caches.
 
 Ask Pi to “ask the librarian how p-limit handles queued promises.” The main agent gets `librarian__ask` in Code mode. Only the one-shot subagent gets the research instructions. In a Roam answer, a working-tree citation such as `src/app.ts:12` opens the file on the session machine. See [Librarian in Roam](roam/README.md) for model selection, permissions and setup.
 
