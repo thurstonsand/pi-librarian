@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-22
+
 ### Added
 
 - Librarian cites working-tree files as `path:line`. Pi Roam can open these citations in its File pane, and Pi’s terminal shows them as inline code. Repository citations keep their source links.
