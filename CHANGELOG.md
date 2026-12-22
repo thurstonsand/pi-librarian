@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+Librarian runs in Pi Roam as well as in Pi, Claude Code and Codex.
+
 ### Added
 
 - Pi Roam can delegate research to a native Librarian subagent that checks out repositories and reads files on the session’s machine.
