@@ -19,7 +19,7 @@ import {
   LIBRARIAN_TOOL_NAMES,
   WEB_TOOL_NAMES,
 } from "../core/tools/names.ts";
-import { formatLocation, locationUrl } from "./results.ts";
+import { renderLocationsMarkdown } from "./results.ts";
 import type { LibrarianRunDetails, TraceCall } from "./run.ts";
 import { asRepoToolDetails, summarizeRepoToolDetails } from "./trace.ts";
 
@@ -457,11 +457,7 @@ function buildFindingsMarkdown(
   const sections = [findings.summary];
 
   if (findings.locations.length > 0) {
-    const bullets = findings.locations.map((location) => {
-      const url = locationUrl(location, details.checkouts, sources);
-      return url ? `- ${formatLocation(location)}\n  ${url}` : `- ${formatLocation(location)}`;
-    });
-    sections.push(bullets.join("\n"));
+    sections.push(renderLocationsMarkdown(findings, details.checkouts, sources));
   }
 
   if (findings.description) {

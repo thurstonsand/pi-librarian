@@ -1,8 +1,8 @@
 import { defineTool } from "@earendil-works/pi-coding-agent";
-import { Type } from "typebox";
+import { type Static, Type } from "typebox";
 import { LIBRARIAN_TOOL_NAMES } from "../core/tools/names.ts";
 
-function locationSchema(sourceNames: string[]) {
+function repositoryLocationSchema(sourceNames: string[]) {
   return Type.Object({
     source: Type.String({
       description: `Where the repository lives, as passed to checkout_repo or read_file: one of ${sourceNames.join(", ")}. For a repository cloned by full URL, its host, e.g. gitlab.com.`,
@@ -16,15 +16,26 @@ function locationSchema(sourceNames: string[]) {
   });
 }
 
+const workingTreeLocationSchema = Type.Object(
+  {
+    path: Type.String({
+      description: "Path relative to the parent session's working folder, for example src/app.ts.",
+    }),
+    line: Type.Optional(Type.Integer({ minimum: 1, description: "First relevant line." })),
+    note: Type.String({ description: "Relevance of the file." }),
+  },
+  { additionalProperties: false },
+);
+
 export function findingsSchema(sourceNames: string[]) {
   return Type.Object({
     summary: Type.String({
       description: "1-3 sentence direct answer to the query. No preamble.",
     }),
-    locations: Type.Array(locationSchema(sourceNames), {
-      description:
-        "Evidence source-file locations. Include only repository files you validated by reading.",
-    }),
+    locations: Type.Array(
+      Type.Union([repositoryLocationSchema(sourceNames), workingTreeLocationSchema]),
+      { description: "Repository and working-tree files you validated by reading." },
+    ),
     description: Type.Optional(
       Type.String({
         description:
@@ -34,19 +45,8 @@ export function findingsSchema(sourceNames: string[]) {
   });
 }
 
-export interface FindingsLocation {
-  source: string;
-  repo: string;
-  file: string;
-  lines?: string;
-  note: string;
-}
-
-export interface Findings {
-  summary: string;
-  locations: FindingsLocation[];
-  description?: string;
-}
+export type RepositoryLocation = Static<ReturnType<typeof repositoryLocationSchema>>;
+export type Findings = Static<ReturnType<typeof findingsSchema>>;
 
 export interface ProvideResultsDetails {
   kind: "provide_results";
@@ -66,6 +66,7 @@ export function createProvideResultsTool(
     promptGuidelines: [
       "You MUST end by calling provide_results exactly once, after your research is complete. It ends your turn, so call it last and by itself.",
       "Findings only count through provide_results; do not write them as a plain message.",
+      "Read parent working-tree files by absolute path from the parent working folder named in the query. Cite them using the working-tree location fields `path` and `line`.",
     ],
     parameters: FindingsParams,
     annotations: { readOnlyHint: true, openWorldHint: false },

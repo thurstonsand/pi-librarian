@@ -226,7 +226,7 @@ describe("renderLibrarianResult", () => {
     };
   }
 
-  it("links each expanded location to its file on the source's host, at the commit read", () => {
+  it("renders local paths as code and preserves commit-pinned links in expanded findings", () => {
     const result = completedResult();
     if (!result.details) {
       throw new Error("fixture has details");
@@ -234,6 +234,7 @@ describe("renderLibrarianResult", () => {
     result.details.findings = {
       summary: "Backoff lives in one place.",
       locations: [
+        { path: "src/app.ts", line: 12, note: "local caller" },
         {
           source: "example-gl",
           repo: "platform/widget-sdk",
@@ -261,7 +262,8 @@ describe("renderLibrarianResult", () => {
       .render(200)
       .map((line) => stripVTControlCharacters(line).trimEnd());
 
-    expect(rendered.slice(4, 6)).toEqual([
+    expect(rendered.slice(4, 7)).toEqual([
+      "- src/app.ts:12 — local caller",
       "- example-gl:platform/widget-sdk/src/retry.ts:29-44 — full jitter",
       "  https://gitlab.example.com/platform/widget-sdk/-/blob/a1b2c3d4e5f6/src/retry.ts#L29-44",
     ]);

@@ -91,6 +91,7 @@ describe("runLibrarian", () => {
       if (!model) throw new Error("Missing fixture model");
       const options: LibrarianRunOptions = {
         query: "Initial research",
+        workingDir: cacheDir,
         continueFrom: undefined,
         modelRuntime,
         model,
@@ -140,11 +141,13 @@ describe("runLibrarian", () => {
 });
 
 describe("renderFindingsMarkdown", () => {
-  it("names each location's source and links it at the commit that was checked out", () => {
+  it("shows working-tree paths beside the repository links", () => {
     const markdown = renderFindingsMarkdown(
       {
         summary: "Two services disagree on jitter.",
         locations: [
+          { path: "src/app.ts", line: 12, note: "local caller" },
+          { path: "settings.json", note: "local configuration" },
           {
             source: "github",
             repo: "drizzle-team/drizzle-orm",
@@ -186,6 +189,8 @@ describe("renderFindingsMarkdown", () => {
 
 ## Locations
 
+- \`src/app.ts:12\` — local caller
+- \`settings.json\` — local configuration
 - \`github:drizzle-team/drizzle-orm/drizzle-orm/src/d1/session.ts:50-72\` — prepareQuery implementation
   https://github.com/drizzle-team/drizzle-orm/blob/48e540602710/drizzle-orm/src/d1/session.ts#L50-L72
 - \`example-gl:platform/widget-sdk/src/retry.ts:29-44\` — full jitter

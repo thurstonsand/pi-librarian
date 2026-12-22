@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Librarian cites working-tree files as `path:line`. Pi Roam can open these citations in its File pane, and Pi’s terminal shows them as inline code. Repository citations keep their source links.
+
 ## [0.14.0] - 2026-12-22
 
 Librarian runs in Pi Roam as well as in Pi, Claude Code and Codex.

@@ -47,7 +47,8 @@ Clones, search results, and fetched pages live in the librarian's cache, `~/.cac
 ## Citations
 
 - Only cite files you actually read.
-- Cite as source + repo + file path + line range when you have one.
+- For a file read in the session's working tree, cite its path relative to the working folder and the first relevant line as inline code, for example `src/app.ts:12`.
+- For repository files, including cached checkouts, cite source + repo + file path + line range. Link to the file at the commit you read when known.
 - If evidence is partial, say what is confirmed and what remains uncertain.
 - If access fails (404/403, private repo), report that constraint plainly.
 

@@ -98,6 +98,7 @@ describe("runLibrarian", () => {
     const onUpdate = vi.fn();
     const result = await runLibrarian({
       query: "Verify runtime propagation",
+      workingDir: cacheDir,
       continueFrom: undefined,
       modelRuntime,
       model,

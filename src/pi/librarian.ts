@@ -125,6 +125,7 @@ export default function librarianExtension(pi: ExtensionAPI): void {
 
       return runLibrarian({
         query: params.query,
+        workingDir: ctx.cwd,
         continueFrom: params.continue_from,
         modelRuntime,
         model: resolution.model,

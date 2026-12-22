@@ -32,6 +32,8 @@ The Pi extension requires Pi 1.8.0 or later. Its model usage counts toward the p
 - `/librarian` attaches the research tools directly to your session for direct tool usage.
 - `web_search` and `web_fetch` are always in your session; `/browser open` opens the fetch browser so you can log in to sites it should reach.
 
+Expand a Librarian result to see its citations. Working-tree files appear as inline paths such as `src/app.ts:12`; cached repository files link to the source host at the commit Librarian checked out.
+
 ## Pi Roam
 
 With [Pi Roam](https://pi.dev/roam) running, install the plugin from a checkout on the server:
@@ -44,7 +46,7 @@ pi-roam plugin install "$PWD/dist/roam"
 
 Roam links the folder. Keep it in place and run `pi-roam apply` after rebuilding. On **each machine where sessions work**, put the matching `librarian` CLI on `PATH` (for a local checkout, `npm link` from the repository root). It uses that machine’s `~/.config/agents/librarian/config.json`, credentials and caches.
 
-Ask Pi to “ask the librarian how p-limit handles queued promises.” The main agent gets `librarian__ask` in Code mode. Only the one-shot subagent gets the research instructions. See [Librarian in Roam](roam/README.md) for model selection, permissions and setup.
+Ask Pi to “ask the librarian how p-limit handles queued promises.” The main agent gets `librarian__ask` in Code mode. Only the one-shot subagent gets the research instructions. In a Roam answer, a working-tree citation such as `src/app.ts:12` opens the file on the session machine. See [Librarian in Roam](roam/README.md) for model selection, permissions and setup.
 
 ## Claude Code and Codex
 

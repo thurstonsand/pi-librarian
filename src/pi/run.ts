@@ -61,6 +61,7 @@ export interface LibrarianRunDetails {
 
 export interface LibrarianRunOptions {
   query: string;
+  workingDir: string;
   continueFrom: string | undefined;
   modelRuntime: ModelRuntime;
   model: Model<Api>;
@@ -257,9 +258,12 @@ export async function runLibrarian(
     };
     options.signal?.addEventListener("abort", onAbort);
 
-    await session.prompt(`Research query: ${options.query}`, {
-      expandPromptTemplates: false,
-    });
+    await session.prompt(
+      `Parent session's working folder: ${options.workingDir}\n\nResearch query: ${options.query}`,
+      {
+        expandPromptTemplates: false,
+      },
+    );
 
     let reminders = 0;
     while (!findings && !options.signal?.aborted && reminders < MAX_PROVIDE_RESULTS_REMINDERS) {
