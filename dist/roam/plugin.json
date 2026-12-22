@@ -1,0 +1,1 @@
+{"$schema":"https://pi.dev/schemas/pi-roam-plugin.schema.json","name":"thurstonsand.librarian","title":"Librarian","description":"Research repositories and the web with your configured Librarian sources.","requires":["pi.harness","pi.subagents"],"version":"0.15.0"}
