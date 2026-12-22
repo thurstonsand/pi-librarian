@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-22
+
 Librarian runs in Pi Roam as well as in Pi, Claude Code and Codex.
 
 ### Added
