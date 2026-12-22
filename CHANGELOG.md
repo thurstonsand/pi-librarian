@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Pi Roam can delegate research to a native Librarian subagent that checks out repositories and reads files on the session’s machine.
+
 ## [0.13.0] - 2026-12-03
 
 Pi counts Librarian's model usage in the parent session's cost, and `/librarian` confirms attach and detach when Pi runs without its terminal UI.

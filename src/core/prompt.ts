@@ -3,7 +3,7 @@ import {
   isRepoSearchTool,
   LIBRARIAN_TOOL_NAMES,
   WEB_TOOL_NAMES,
-} from "../core/tools/names.ts";
+} from "./tools/names.ts";
 
 export interface PromptTool {
   name: string;

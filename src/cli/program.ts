@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Command, InvalidArgumentError, Option } from "commander";
 import { cloneSources } from "../core/checkout.ts";
+import { buildLibrarianSystemPrompt } from "../core/prompt.ts";
 import type { LibrarianSettings, LibrarianSource, SourceKind } from "../core/settings.ts";
 import type { LibrarianTool } from "../core/tool.ts";
 import { type RepoClients, readableSources, sourcesWith } from "../core/tools/index.ts";
@@ -134,6 +135,7 @@ export function createProgram(input: ProgramInput): Command {
   const { settings, clients, repoTools, web, write } = input;
   const tools = [...repoTools, ...(web.search ? [web.search] : []), web.fetch];
   const disabled = new Set(settings.tools.disabled);
+  const commands: string[] = [];
   const tool = (name: string): LibrarianTool | undefined => {
     if (disabled.has(name)) return undefined;
     const found = tools.find((candidate) => candidate.name === name);
@@ -158,6 +160,8 @@ export function createProgram(input: ProgramInput): Command {
         : {};
     const added = toolCommand(command, found, positionals, fixed, write);
     parent.addCommand(added);
+    const prefix = parent === program ? "librarian" : `librarian ${parent.name()}`;
+    commands.push(`${name}: ${prefix} ${command} (${found.label})`);
     return added;
   };
 
@@ -228,5 +232,24 @@ export function createProgram(input: ProgramInput): Command {
       ),
   );
 
+  program.addOption(new Option("--roam").hideHelp()).action(({ roam }) => {
+    if (!roam) program.help({ error: true });
+    if (disabled.has("bash")) throw new Error("Roam needs bash to run librarian commands.");
+    const active = tools.filter((tool) => !disabled.has(tool.name));
+    const prompt = [
+      buildLibrarianSystemPrompt(settings.cacheDir, active),
+      "## Roam",
+      "Use bash for the commands below. Append --help for arguments. Use grep, find and ls through bash. You may inspect the working tree too. Return findings via reply.",
+      ...commands,
+    ].join("\n\n");
+    write(
+      JSON.stringify({
+        model: settings.pi.model,
+        thinking: settings.pi.thinkingLevel,
+        read: !disabled.has("read"),
+        prompt,
+      }),
+    );
+  });
   return program;
 }

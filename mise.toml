@@ -95,6 +95,7 @@ run = [
     "rm -rf dist",
     "tsc -p tsconfig.build.json",
     "tsdown",
+    "node scripts/build-roam.mjs",
     "scripts/check-dist.sh",
 ]
 

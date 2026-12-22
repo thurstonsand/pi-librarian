@@ -32,6 +32,20 @@ The Pi extension requires Pi 1.8.0 or later. Its model usage counts toward the p
 - `/librarian` attaches the research tools directly to your session for direct tool usage.
 - `web_search` and `web_fetch` are always in your session; `/browser open` opens the fetch browser so you can log in to sites it should reach.
 
+## Pi Roam
+
+With [Pi Roam](https://pi.dev/roam) running, install the plugin from a checkout on the server:
+
+```bash
+mise trust && mise bootstrap
+mise run build
+pi-roam plugin install "$PWD/dist/roam"
+```
+
+Roam links the folder. Keep it in place and run `pi-roam apply` after rebuilding. On **each machine where sessions work**, put the matching `librarian` CLI on `PATH` (for a local checkout, `npm link` from the repository root). It uses that machine’s `~/.config/agents/librarian/config.json`, credentials and caches.
+
+Ask Pi to “ask the librarian how p-limit handles queued promises.” The main agent gets `librarian__ask` in Code mode. Only the one-shot subagent gets the research instructions. See [Librarian in Roam](roam/README.md) for model selection, permissions and setup.
+
 ## Claude Code and Codex
 
 Both get a `librarian` subagent that runs the same research tools as a `librarian` command, so the tools stay out of the main agent's context. The command lists only the sources you configured; `librarian --help` and each command's `--help` document the rest. Clones, results, the browser profile, and the fetch worker are shared with pi. The Claude plugin runs the command through `npx`, pinned to its own version, when `librarian` is not on `PATH`.

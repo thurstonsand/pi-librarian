@@ -15,8 +15,8 @@ import {
   type ToolDefinition,
 } from "@earendil-works/pi-coding-agent";
 import { cloneSources } from "../core/checkout.ts";
+import { buildLibrarianSystemPrompt, buildProvideResultsReminder } from "../core/prompt.ts";
 import type { LibrarianSettings } from "../core/settings.ts";
-import { buildLibrarianSystemPrompt, buildProvideResultsReminder } from "./prompt.ts";
 import type { Findings } from "./provide-results.ts";
 import { createProvideResultsTool } from "./provide-results.ts";
 import { createLibrarianResourceLoader } from "./resource-loader.ts";
