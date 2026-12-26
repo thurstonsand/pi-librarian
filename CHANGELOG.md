@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Librarian appears in npm searches for Pi Roam plugins.
+
 ## [0.15.0] - 2026-12-22
 
 ### Added

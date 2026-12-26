@@ -10,6 +10,9 @@ writeFileSync(
   JSON.stringify({
     name: pkg.name,
     version: pkg.version,
+    description: manifest.description,
+    keywords: pkg.keywords,
+    license: pkg.license,
     type: "module",
     exports: { "./contract": "./contract.ts" },
     peerDependencies: sdk,
