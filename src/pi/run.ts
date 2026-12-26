@@ -15,16 +15,15 @@ import {
   type ToolDefinition,
 } from "@earendil-works/pi-coding-agent";
 import { cloneSources } from "../core/checkout.ts";
-import { buildLibrarianSystemPrompt, buildProvideResultsReminder } from "../core/prompt.ts";
+import type { Findings } from "../core/findings.ts";
+import { buildLibrarianSystemPrompt, buildReplyReminder } from "../core/prompt.ts";
 import type { LibrarianSettings } from "../core/settings.ts";
-import type { Findings } from "./provide-results.ts";
-import { createProvideResultsTool } from "./provide-results.ts";
+import { createReplyTool } from "./reply.ts";
 import { createLibrarianResourceLoader } from "./resource-loader.ts";
 import { renderFindingsMarkdown } from "./results.ts";
 import { asRepoToolDetails, summarizeToolResult } from "./trace.ts";
 import { appendSearchUsage } from "./usage.ts";
 
-const MAX_PROVIDE_RESULTS_REMINDERS = 3;
 const INHERITED_TOOL_NAMES = ["read", "grep", "find", "ls", "bash"];
 const EXCLUDED_TOOL_NAMES = ["write", "edit"];
 
@@ -51,6 +50,7 @@ export interface LibrarianRunDetails {
   thinkingLevel?: ThinkingLevel;
   trace: TraceCall[];
   findings?: Findings;
+  finalMessage?: string;
   checkouts: Record<string, string>;
   error?: string;
   runId?: string;
@@ -67,7 +67,7 @@ export interface LibrarianRunOptions {
   model: Model<Api>;
   thinkingLevel: ThinkingLevel;
   settings: LibrarianSettings;
-  // Repo tools plus web tools; provide_results is added per run.
+  // Repo tools plus web tools; reply is added per run.
   tools: ToolDefinition[];
   signal: AbortSignal | undefined;
   appendUsage: (record: UsageRecord) => void;
@@ -153,14 +153,14 @@ export async function runLibrarian(
   let findings: Findings | undefined;
   const disabledTools = new Set(options.settings.tools.disabled);
   const tools = [
-    ...options.tools,
-    createProvideResultsTool(
+    ...options.tools.filter((tool) => !disabledTools.has(tool.name)),
+    createReplyTool(
       cloneSources(options.settings.sources).map((source) => source.name),
       (payload) => {
         findings = payload;
       },
     ),
-  ].filter((tool) => !disabledTools.has(tool.name));
+  ];
 
   const resourceLoader = createLibrarianResourceLoader({
     cacheDir: options.settings.cacheDir,
@@ -188,15 +188,15 @@ export async function runLibrarian(
     });
     session = created.session;
 
-    session.setActiveToolsByName(
-      [...INHERITED_TOOL_NAMES, ...tools.map((tool) => tool.name)].filter(
-        (toolName) => !disabledTools.has(toolName),
-      ),
-    );
+    session.setActiveToolsByName([
+      ...INHERITED_TOOL_NAMES.filter((name) => !disabledTools.has(name)),
+      ...tools.map((tool) => tool.name),
+    ]);
     details.thinkingLevel = session.thinkingLevel;
     emit(true);
 
     let lastText = "";
+    let partialText = "";
     unsubscribe = session.subscribe((event: AgentSessionEvent) => {
       switch (event.type) {
         case "message_end": {
@@ -205,7 +205,10 @@ export async function runLibrarian(
               .map((part) => (part.type === "text" ? part.text : ""))
               .join("")
               .trim();
-            if (text) lastText = text;
+            if (text) {
+              partialText = text;
+              if (event.message.stopReason === "stop") lastText = text;
+            }
           }
           emit();
           break;
@@ -265,10 +268,8 @@ export async function runLibrarian(
       },
     );
 
-    let reminders = 0;
-    while (!findings && !options.signal?.aborted && reminders < MAX_PROVIDE_RESULTS_REMINDERS) {
-      reminders += 1;
-      await session.prompt(buildProvideResultsReminder(), {
+    if (!findings && !options.signal?.aborted) {
+      await session.prompt(buildReplyReminder(), {
         expandPromptTemplates: false,
       });
     }
@@ -285,9 +286,13 @@ export async function runLibrarian(
       );
     }
 
+    if (lastText) {
+      details.finalMessage = `*Librarian returned a final message without calling reply.*\n\n${lastText}`;
+      return finish("done", details.finalMessage);
+    }
     fail(
       "error",
-      `Librarian was not able to report findings.${lastText ? `\n\nRaw final message:\n${lastText}` : ""}`,
+      `Librarian was not able to report findings.${partialText ? `\n\nPartial text:\n${partialText}` : ""}`,
     );
   } catch (error) {
     if (error instanceof LibrarianRunError) {

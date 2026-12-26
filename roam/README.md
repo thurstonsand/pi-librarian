@@ -1,6 +1,6 @@
 # Librarian
 
-Ask Pi, “Ask the librarian how p-limit handles queued promises when I call clearQueue().” In Code mode, `librarian__ask` starts a fresh Roam subagent, waits for its findings and archives it. Open the subagent while it works to follow the research.
+Ask Pi, “Ask the librarian how p-limit handles queued promises when I call clearQueue().” In Code mode, `librarian__ask` starts a fresh Roam subagent and archives it when it finishes. If the subagent skips its structured `reply`, Librarian reminds it once. If it still has only a plain-text answer, Librarian returns the final message with a fallback label. Open the subagent while it works to follow the research.
 
 Choose a working folder and enable Code mode, Subagents and Bash. Install the matching `librarian` command on the session’s machine, including on SSH or Radius hosts. Run `librarian --help` there to see which sources are available. Under **Settings → Agent tools → Librarian**, switch delegation on or off for a place.
 

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createProvideResultsTool } from "../src/pi/provide-results.ts";
+import { createReplyTool } from "../src/pi/reply.ts";
 
-describe("provide_results", () => {
+describe("reply", () => {
   it("terminates the turn after recording findings", async () => {
-    const tool = createProvideResultsTool(["github"], () => {});
+    const tool = createReplyTool(["github"], () => {});
     const result = await tool.execute(
       "call-1",
       { summary: "Done.", locations: [] },

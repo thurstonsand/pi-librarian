@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Command, InvalidArgumentError, Option } from "commander";
 import { cloneSources } from "../core/checkout.ts";
+import { findingsSchema, REPLY_GUIDELINES } from "../core/findings.ts";
 import { buildLibrarianSystemPrompt } from "../core/prompt.ts";
 import type { LibrarianSettings, LibrarianSource, SourceKind } from "../core/settings.ts";
 import type { LibrarianTool } from "../core/tool.ts";
@@ -237,9 +238,12 @@ export function createProgram(input: ProgramInput): Command {
     if (disabled.has("bash")) throw new Error("Roam needs bash to run librarian commands.");
     const active = tools.filter((tool) => !disabled.has(tool.name));
     const prompt = [
-      buildLibrarianSystemPrompt(settings.cacheDir, active),
+      buildLibrarianSystemPrompt(settings.cacheDir, [
+        ...active,
+        { name: "reply", promptGuidelines: REPLY_GUIDELINES },
+      ]),
       "## Roam",
-      "Use bash for the commands below. Append --help for arguments. Use grep, find and ls through bash. You may inspect the working tree too. Put your findings in your final message.",
+      "Use bash for the commands below. Append --help for arguments. Use grep, find and ls through bash. You may inspect the working tree too. Include a Markdown link in each repository location's note when you know the URL; use the commit you read when known.",
       ...commands,
     ].join("\n\n");
     write(
@@ -247,6 +251,7 @@ export function createProgram(input: ProgramInput): Command {
         model: settings.pi.model,
         thinking: settings.pi.thinkingLevel,
         read: !disabled.has("read"),
+        schema: findingsSchema(cloneSources(settings.sources).map((source) => source.name)),
         prompt,
       }),
     );

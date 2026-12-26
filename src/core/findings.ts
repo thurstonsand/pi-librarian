@@ -1,6 +1,4 @@
-import { defineTool } from "@earendil-works/pi-coding-agent";
 import { type Static, Type } from "typebox";
-import { LIBRARIAN_TOOL_NAMES } from "../core/tools/names.ts";
 
 function repositoryLocationSchema(sourceNames: string[]) {
   return Type.Object({
@@ -48,38 +46,7 @@ export function findingsSchema(sourceNames: string[]) {
 export type RepositoryLocation = Static<ReturnType<typeof repositoryLocationSchema>>;
 export type Findings = Static<ReturnType<typeof findingsSchema>>;
 
-export interface ProvideResultsDetails {
-  kind: "provide_results";
-  locationCount: number;
-}
-
-export function createProvideResultsTool(
-  sourceNames: string[],
-  onFindings: (findings: Findings) => void,
-) {
-  const FindingsParams = findingsSchema(sourceNames);
-  return defineTool<typeof FindingsParams, ProvideResultsDetails>({
-    name: LIBRARIAN_TOOL_NAMES.provideResults,
-    label: "Provide results",
-    description:
-      "Report your findings in structured form. This is the only way findings reach the caller, and calling it ends your turn.",
-    promptGuidelines: [
-      "You MUST end by calling provide_results exactly once, after your research is complete. It ends your turn, so call it last and by itself.",
-      "Findings only count through provide_results; do not write them as a plain message.",
-      "Read parent working-tree files by absolute path from the parent working folder named in the query. Cite them using the working-tree location fields `path` and `line`.",
-    ],
-    parameters: FindingsParams,
-    annotations: { readOnlyHint: true, openWorldHint: false },
-
-    async execute(_toolCallId, params) {
-      onFindings(params);
-      return {
-        content: [
-          { type: "text", text: "Findings recorded. You are done; do not call more tools." },
-        ],
-        details: { kind: "provide_results", locationCount: params.locations.length },
-        terminate: true,
-      };
-    },
-  });
-}
+export const REPLY_GUIDELINES = [
+  "Finish by calling reply once, after your research is complete. Call it last and by itself. Put the answer in its arguments; do not repeat it as a message.",
+  "Use the working-tree location fields `path` and `line` for local files. If you cannot call reply, put your findings in your final message, including citations.",
+];

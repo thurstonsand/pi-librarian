@@ -271,7 +271,8 @@ export function formatTraceLine(call: TraceCall, context: TraceContext): TraceLi
         subject: `${source ? `${source}:` : ""}${repo}${ref ? `@${ref}` : ""}`,
       };
     }
-    case LIBRARIAN_TOOL_NAMES.provideResults:
+    case "reply":
+    case "provide_results":
       return { verb: "results", subject: "" };
     case WEB_TOOL_NAMES.webSearch:
       return {
@@ -407,7 +408,7 @@ export function renderLibrarianResult(
   container.addChild(new Text(renderQuestion(details, options.expanded, theme), 0, 0));
   container.addChild(new Spacer(1));
 
-  if (running || !details.findings) {
+  if (running || !(details.findings || details.finalMessage)) {
     for (const line of renderTrace(details, options.expanded, traceContext, context, theme)) {
       container.addChild(new Text(line, 0, 0));
     }
@@ -429,6 +430,8 @@ export function renderLibrarianResult(
       }
       const markdown = buildFindingsMarkdown(details, options.expanded, traceContext.sources);
       container.addChild(new Markdown(markdown, 0, 0, getMarkdownTheme()));
+    } else if (details.finalMessage) {
+      container.addChild(new Markdown(details.finalMessage, 0, 0, getMarkdownTheme()));
     } else if (details.error) {
       container.addChild(new Spacer(1));
       container.addChild(new Text(theme.fg("error", `  ${details.error}`), 0, 0));
@@ -613,6 +616,7 @@ export function renderRepoToolResult(
     case "checkout_repo":
       lines.push(theme.fg("toolOutput", details.path));
       break;
+    case "reply":
     case "provide_results":
       break;
     default:

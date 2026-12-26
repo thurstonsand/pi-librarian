@@ -43,6 +43,7 @@ describe("createProgram", () => {
     expect(brief).toMatchObject({
       model: { provider: "example", modelId: "research" },
       read: false,
+      schema: { type: "object", required: ["summary", "locations"] },
     });
     expect(brief.prompt).toContain("## Citations");
     expect(brief.prompt).toContain("checkout_repo: librarian github clone (Checkout repo)");

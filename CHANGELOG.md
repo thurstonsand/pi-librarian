@@ -2,10 +2,20 @@
 
 ## [Unreleased]
 
+Pi and Pi Roam Librarian runs now return structured findings through `reply`.
+
+### Breaking
+
+- When upgrading to 0.16.0, update the Roam plugin and the `librarian` command together. Every machine that runs Roam sessions needs the command version that matches the plugin.
+- Pi users with custom Librarian prompts should replace `provide_results` with `reply`.
+
+### Changed
+
+- Both harnesses remind the research agent once if it skips `reply`, then return its final plain-text answer with a fallback label if it still doesn't call the tool.
+
 ### Fixed
 
 - Librarian appears in npm searches for Pi Roam plugins.
-- In Pi Roam, Librarian asks its research subagent to put findings in its final message so it doesn't look for a separate reply tool.
 
 ## [0.15.0] - 2026-12-22
 

@@ -104,6 +104,6 @@ export function buildLibrarianSystemPrompt(cacheDir: string, tools: PromptTool[]
   return sections.join("\n\n");
 }
 
-export function buildProvideResultsReminder(): string {
-  return "You have not called provide_results yet. Call it now with your findings (summary, locations, optional description). If you could not answer the query, say so in the summary and cite whatever partial evidence you have.";
+export function buildReplyReminder(): string {
+  return "Call reply now with your findings (summary, locations, optional description). If you could not answer the query, say so in the summary and cite whatever partial evidence you have.";
 }

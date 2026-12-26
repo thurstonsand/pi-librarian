@@ -1,7 +1,7 @@
 import { parseRepoReference } from "../core/checkout.ts";
+import type { Findings, RepositoryLocation } from "../core/findings.ts";
 import type { LibrarianSource } from "../core/settings.ts";
 import { fileWebUrl } from "../core/web-urls.ts";
-import type { Findings, RepositoryLocation } from "./provide-results.ts";
 
 function declaredSource(
   location: RepositoryLocation,

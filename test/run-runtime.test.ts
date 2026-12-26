@@ -45,9 +45,9 @@ describe("runLibrarian", () => {
 
     const setActiveToolsByName = vi.fn();
     createAgentSession.mockImplementation(async (options: TestSessionOptions) => {
-      const provideResults = options.customTools.find((tool) => tool.name === "provide_results");
-      if (!provideResults) {
-        throw new Error("provide_results tool missing");
+      const reply = options.customTools.find((tool) => tool.name === "reply");
+      if (!reply) {
+        throw new Error("reply tool missing");
       }
       return {
         session: {
@@ -55,7 +55,7 @@ describe("runLibrarian", () => {
           setActiveToolsByName,
           subscribe: vi.fn(() => vi.fn()),
           prompt: vi.fn(async () => {
-            await provideResults.execute("provide-results", {
+            await reply.execute("reply", {
               summary: "Runtime propagated.",
               locations: [],
             });

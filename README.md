@@ -32,6 +32,8 @@ The Pi extension requires Pi 1.8.0 or later. Its model usage counts toward the p
 - `/librarian` attaches the research tools directly to your session for direct tool usage.
 - `web_search` and `web_fetch` are always in your session; `/browser open` opens the fetch browser so you can log in to sites it should reach.
 
+If the research agent finishes without calling `reply`, Librarian reminds it once. If it still has only a plain-text answer, Librarian returns the final message with a fallback label.
+
 Expand a Librarian result to see its citations. Working-tree files appear as inline paths such as `src/app.ts:12`; cached repository files link to the source host at the commit Librarian checked out.
 
 ## Pi Roam
@@ -52,6 +54,8 @@ pi-roam plugin install ~/.pi/roam-plugins/node_modules/@thurstonsand/pi-libraria
 Keep the folder in place. To update, run `npm install --prefix ~/.pi/roam-plugins @thurstonsand/pi-librarian@latest`, then restart Roam with `pi-roam restart`.
 
 Use 0.15.0 or later. On **each machine where sessions work**, also put the matching `librarian` CLI on `PATH` with `npm install -g @thurstonsand/pi-librarian`. It uses that machine’s `~/.config/agents/librarian/config.json`, credentials and caches.
+
+Update the Roam plugin and the `librarian` CLI together. Pause Librarian calls until the matching version is installed on each machine where Roam runs sessions.
 
 Ask Pi to “ask the librarian how p-limit handles queued promises.” The main agent gets `librarian__ask` in Code mode. Only the one-shot subagent gets the research instructions. In a Roam answer, a working-tree citation such as `src/app.ts:12` opens the file on the session machine. See [Librarian in Roam](roam/README.md) for model selection, permissions and setup.
 
@@ -202,7 +206,7 @@ Earlier releases kept these settings under `librarian` in pi's `settings.json`, 
 | `web.fetch.browser.executablePath`     | the browser the local fetcher drives                                     | Chrome, then a `chromium`                         |
 | `web.fetch.browser.profileDir`         | the fetch browser's profile                                              | `~/.local/state/agents/librarian/browser-profile` |
 | `web.fetch.challenge.*`                | `escalation` (`headed` or `never`), `headlessWaitSecs`, `headedWaitSecs` | `headed`, `10`, `20`                              |
-| `tools.disabled`                       | names of tools to remove from librarian runs, in every harness           | `[]`                                              |
+| `tools.disabled`                       | names of research tools to remove from librarian runs                    | `[]`                                              |
 | `cacheDir`                             | clones, search results, and fetched pages                                | `~/.cache/agents/librarian`                       |
 | `pi.model`                             | `openai-codex/gpt-5.5`                                                   | current session model                             |
 | `pi.thinkingLevel`                     | `off`                                                                    | current session thinking level                    |

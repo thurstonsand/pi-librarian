@@ -59,11 +59,11 @@ describe("buildLibrarianSystemPrompt", () => {
   it("renders each active tool's guidelines as its rules", () => {
     const prompt = buildLibrarianSystemPrompt("/tmp/pi-librarian", [
       { name: "checkout_repo", promptGuidelines: ["Do not clone repositories with git directly."] },
-      { name: "provide_results", promptGuidelines: ["Call provide_results last."] },
+      { name: "reply", promptGuidelines: ["Call reply last."] },
     ]);
 
     expect(prompt).toContain(
-      "## Tool rules\n\n- Do not clone repositories with git directly.\n- Call provide_results last.",
+      "## Tool rules\n\n- Do not clone repositories with git directly.\n- Call reply last.",
     );
   });
 });

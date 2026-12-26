@@ -15,7 +15,7 @@ import type { SearchReposGitLabDetails } from "../core/tools/search-repos-gitlab
 import type { SearchReposSourcegraphDetails } from "../core/tools/search-repos-sourcegraph.ts";
 import type { WebFetchDetails } from "../core/web/fetch.ts";
 import type { WebSearchDetails } from "../core/web/search.ts";
-import type { ProvideResultsDetails } from "./provide-results.ts";
+import type { ReplyDetails } from "./reply.ts";
 
 export type RepoToolDetails =
   | SearchCodeGitHubDetails
@@ -30,7 +30,7 @@ export type RepoToolDetails =
   | FindDefinitionDetails
   | ReadFileDetails
   | CheckoutRepoDetails
-  | ProvideResultsDetails;
+  | ReplyDetails;
 
 interface ToolResultShape {
   content?: { type: string; text?: string }[];
@@ -43,7 +43,9 @@ export function asRepoToolDetails(details: unknown): RepoToolDetails | undefined
     typeof details === "object" &&
     "kind" in details &&
     typeof details.kind === "string" &&
-    REPO_TOOL_NAMES.includes(details.kind)
+    (REPO_TOOL_NAMES.includes(details.kind) ||
+      details.kind === "reply" ||
+      details.kind === "provide_results")
   ) {
     return details as RepoToolDetails;
   }
@@ -110,6 +112,7 @@ export function summarizeRepoToolDetails(details: RepoToolDetails): string | und
       return undefined;
     case "checkout_repo":
       return `${details.fileCount} files @ ${details.headSha.slice(0, 7)}`;
+    case "reply":
     case "provide_results":
       return plural(details.locationCount, "location");
   }

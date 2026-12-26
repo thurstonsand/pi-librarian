@@ -19,7 +19,7 @@ const { sources } = resolveLibrarianSettings(
 );
 
 describe("runLibrarian", () => {
-  it("reports only new usage and text on failed or aborted continuations", async () => {
+  it("reminds at most once and reports only the current invocation's usage and text", async () => {
     const cacheDir = await fs.mkdtemp(path.join(os.tmpdir(), "pi-librarian-continuation-"));
     vi.stubEnv("PI_CODING_AGENT_DIR", path.join(cacheDir, "agent"));
     try {
@@ -29,12 +29,13 @@ describe("runLibrarian", () => {
         {
           type: "toolCall",
           id: "publish-findings",
-          name: "provide_results",
+          name: "reply",
           arguments: { summary: "The initial invocation succeeded.", locations: [] },
         },
       ];
       let failure = false;
       let abort: AbortController | undefined;
+      let nextText: string | undefined = "Text from an earlier invocation.";
       let tokens = 0;
       const recorded: UsageRecord[] = [];
       modelRuntime.registerProvider("fixture", {
@@ -55,16 +56,17 @@ describe("runLibrarian", () => {
         streamSimple(model) {
           const stream = createAssistantMessageEventStream();
           tokens += 1;
-          const initialText = tokens === 1;
-          const reason = initialText ? "stop" : "toolUse";
+          const content: AssistantMessage["content"] = nextText
+            ? [{ type: "text", text: nextText }]
+            : reply;
+          nextText = undefined;
+          const reason = content.some((part) => part.type === "toolCall") ? "toolUse" : "stop";
           const message: AssistantMessage = {
             role: "assistant",
             api: model.api,
             provider: model.provider,
             model: model.id,
-            content: initialText
-              ? [{ type: "text", text: "Text from an earlier invocation." }]
-              : reply,
+            content,
             usage: {
               ...cost,
               output: tokens,
@@ -123,16 +125,32 @@ describe("runLibrarian", () => {
       await expect(
         runLibrarian({ ...options, query: "Failure with text", continueFrom: runId }),
       ).rejects.toThrow(
-        `Librarian was not able to report findings.\n\nRaw final message:\nCurrent invocation made partial progress.\n\nrun: ${runId}`,
+        `Librarian was not able to report findings.\n\nPartial text:\nCurrent invocation made partial progress.\n\nrun: ${runId}`,
       );
-      expect(recorded.map(({ usage }) => usage.output)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+      expect(recorded.map(({ usage }) => usage.output)).toEqual([1, 2, 3, 4, 5, 6]);
 
       abort = new AbortController();
       await expect(
         runLibrarian({ ...options, query: "Abort", continueFrom: runId, signal: abort.signal }),
       ).rejects.toThrow(`Librarian run aborted.\n\nrun: ${runId}`);
-      expect(recorded.at(-1)?.usage.output).toBe(11);
-      expect(recorded).toHaveLength(11);
+      expect(recorded.at(-1)?.usage.output).toBe(7);
+      expect(recorded).toHaveLength(7);
+
+      abort = undefined;
+      failure = false;
+      nextText = "A longer first answer with preliminary findings about the local entry point.";
+      reply = [{ type: "text", text: "The local entry point is in `src/main.ts:8`." }];
+      const fallback = await runLibrarian({
+        ...options,
+        query: "Plain answer",
+        continueFrom: runId,
+      });
+      expect(fallback.details.status).toBe("done");
+      expect(fallback.details.findings).toBeUndefined();
+      expect(fallback.content[0]).toMatchObject({
+        text: `*Librarian returned a final message without calling reply.*\n\nThe local entry point is in \`src/main.ts:8\`.\n\nrun: ${runId}`,
+      });
+      expect(recorded.slice(7).map(({ usage }) => usage.output)).toEqual([8, 9]);
     } finally {
       vi.unstubAllEnvs();
       await fs.rm(cacheDir, { recursive: true });

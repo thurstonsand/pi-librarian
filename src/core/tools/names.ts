@@ -11,7 +11,6 @@ export const LIBRARIAN_TOOL_NAMES = {
   findDefinition: "find_definition",
   readFile: "read_file",
   checkoutRepo: "checkout_repo",
-  provideResults: "provide_results",
 } as const;
 
 export const WEB_TOOL_NAMES = {
