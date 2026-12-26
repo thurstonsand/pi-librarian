@@ -239,7 +239,7 @@ export function createProgram(input: ProgramInput): Command {
     const prompt = [
       buildLibrarianSystemPrompt(settings.cacheDir, active),
       "## Roam",
-      "Use bash for the commands below. Append --help for arguments. Use grep, find and ls through bash. You may inspect the working tree too. Return findings via reply.",
+      "Use bash for the commands below. Append --help for arguments. Use grep, find and ls through bash. You may inspect the working tree too. Put your findings in your final message.",
       ...commands,
     ].join("\n\n");
     write(

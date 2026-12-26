@@ -5,6 +5,7 @@
 ### Fixed
 
 - Librarian appears in npm searches for Pi Roam plugins.
+- In Pi Roam, Librarian asks its research subagent to put findings in its final message so it doesn't look for a separate reply tool.
 
 ## [0.15.0] - 2026-12-22
 
