@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-26
+
 Pi and Pi Roam Librarian runs now return structured findings through `reply`.
 
 ### Breaking
