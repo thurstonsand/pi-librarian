@@ -31,31 +31,7 @@ Ask the user to confirm the target version unless they already specified it.
 
 ## 2. Review the release notes
 
-Review `## [Unreleased]` in `CHANGELOG.md` against the changes since the latest tag. It should read:
-
-```md
-## [Unreleased]
-
-Short release summary.
-
-### Breaking
-
-- Change that needs the user to act.
-
-### Added
-
-- User-facing change.
-
-### Changed
-
-- Package or install change.
-
-### Fixed
-
-- User-facing fix.
-```
-
-Omit empty sections. Do not list every internal refactor. If the user edits the notes, preserve their wording. Commit and push the reviewed notes, then wait for CI on that commit to pass.
+Review `## [Unreleased]` in `CHANGELOG.md` against the changes since the latest tag. If the user edits the notes, preserve their wording. Commit and push the reviewed notes, then wait for CI on that commit to pass.
 
 If release mechanics change, update `docs/release.md`.
 
