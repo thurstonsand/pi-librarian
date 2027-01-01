@@ -12,7 +12,7 @@ Versions follow semantic versioning: a release with any new feature (an `Added` 
 
 ## Release flow
 
-1. Review `## [Unreleased]`: a one-line summary first, then the `### Breaking`, `### Added`, `### Changed`, and `### Fixed` entries that apply.
+1. Write the release notes under `## [Unreleased]`.
 2. Run `mise run release X.Y.Z`. It refuses unless `main` is checked out, clean, equal to `origin/main`, and green in CI, Unreleased has entries, and `X.Y.Z` is greater than the current version. Then it:
    - moves Unreleased's entries under `## [X.Y.Z] - <today>`, leaving an empty `## [Unreleased]`;
    - writes `X.Y.Z` into `package.json` and `package-lock.json`;

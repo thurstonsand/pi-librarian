@@ -11,14 +11,13 @@ Use this skill when preparing and publishing a new release for `pi-librarian`.
 
 - Release from `main` with `mise run release X.Y.Z`, which writes the changelog section, `package.json`, the release commit, and the annotated tag, and pushes `main` and the tag. `docs/release.md` describes what it checks and does.
 - npm publishing is tag-driven through `.github/workflows/release.yml`, which refuses a tag that does not match `package.json` and the changelog.
-- `CHANGELOG.md` holds the human release notes under `## [Unreleased]` until the task gives them a `## [X.Y.Z] - YYYY-MM-DD` heading; the tag body is that section.
 - Stable releases are `vX.Y.Z` tags. Stable package tags are immutable. Never force-push a stable release tag.
 - The GitHub Action uses npm Trusted Publishing through OIDC.
 - The `downgrade` branch tracks `main` with specific downgrades needed for a limited environment.
 
 ## 1. Inspect release state
 
-- Check the current git state before touching anything. If the working tree has unrelated changes, leave them alone. If release-relevant changes are uncommitted, ask whether they belong in the release before proceeding.
+- Check the current git state before touching anything. The release task needs a clean tree, so ask the user what to do with any uncommitted changes.
 - Inspect changes since the latest stable tag.
 - Summarize:
   - user-facing features and fixes
@@ -29,9 +28,9 @@ Use this skill when preparing and publishing a new release for `pi-librarian`.
 
 Ask the user to confirm the target version unless they already specified it.
 
-## 2. Review the release notes
+## 2. Write the release notes
 
-Review `## [Unreleased]` in `CHANGELOG.md` against the changes since the latest tag. If the user edits the notes, preserve their wording. Commit and push the reviewed notes, then wait for CI on that commit to pass.
+Write them under `## [Unreleased]` in `CHANGELOG.md`, and leave that heading for the release task to date. Commit and push the notes, then wait for CI on that commit to pass.
 
 If release mechanics change, update `docs/release.md`.
 
