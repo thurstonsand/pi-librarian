@@ -14,12 +14,6 @@ mise run format
 mise run typecheck
 mise run test
 
-# Single test by name pattern
-mise run test -- -t "accepts SSH repository URLs"
-
-# Single test file
-mise run test -- test/search-code.test.ts
-
 # Release Unreleased as 1.2.3, once its entries are reviewed (see docs/release.md)
 mise run release 1.2.3
 ```

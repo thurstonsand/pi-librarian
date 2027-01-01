@@ -13,10 +13,10 @@ _Avoid_: session (reserved for pi sessions)
 The pi session uuid of a librarian run, so that it may be continued for follow up questions.
 
 **Findings**:
-The structured output of a librarian run, produced by `provide_results`: summary, locations, optional description.
+The structured output of a librarian run, produced by `reply`: summary, locations, optional description.
 
 **Repo tools**:
-The repository research tools this package registers, built from the configured sources: one `search_code_<engine>` and `search_repos_<engine>` tool per engine with an instance, plus `read_file`, `checkout_repo`, and `provide_results`. Exclusive to librarian runs unless attached.
+The repository research tools this package registers, built from the configured sources: one `search_code_<engine>` and `search_repos_<engine>` tool per engine with an instance, plus `read_file` and `checkout_repo`. Exclusive to librarian runs unless attached.
 
 **Source**:
 A declared instance the librarian can reach.
@@ -50,7 +50,7 @@ One way `web_fetch` resolves a URL: `github`, `parallel`, or `local`, tried in t
 What a fetcher returns for one URL: a title, facts, an excerpt, and one or more bodies written under `<cacheDir>/fetches/<call-id>/`.
 
 **Binding**:
-A harness's way into the **Core**: the pi extension, or the `librarian` **CLI** that Claude Code and Codex subagents run.
+A harness's way into the **Core**: the pi extension, or the `librarian` **CLI** that Claude Code, Codex, and Pi Roam subagents run.
 
 **Core**:
 The research tools, their clients, settings, and the fetch worker, in `src/core/`. Imports nothing from pi.
@@ -67,8 +67,8 @@ _Avoid_: load, enable
 
 ## Relationships
 
-- A **Librarian run** ends with exactly one **Findings**, containing zero or more **Locations**.
-- **Attached tools** are the same **Repo tools** a **Librarian** uses, minus `provide_results`.
+- A completed **Librarian run** returns one **Findings**, containing zero or more **Locations**, or a labeled plain-text answer if the agent never calls `reply`.
+- **Attached tools** are the same **Repo tools** a **Librarian** uses.
 - A librarian run has the **Repo tools**, the **Inherited tools**, and the **Web tools**, less anything in `tools.disabled`; the **CLI** omits the commands of the same tools.
 - The `github` **Fetcher** uses the same client per **Source** as the **Repo tools**, so one token and one error path serve both.
 - a **Librarian run** is persisted in its own session directory, identified by a **Run id**.
