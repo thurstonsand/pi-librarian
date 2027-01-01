@@ -65,10 +65,7 @@ Start from the target's lockfile (step 1) and let npm apply the pins:
 
 ```sh
 npm install --package-lock-only --ignore-scripts
-npm dedupe --package-lock-only
 ```
-
-The dedupe matters for direct pins: a fresh install can leave a newer copy of the pinned package nested under a transitive dependent, which `npm ls` accepts as a second version and the mirror cannot serve.
 
 Then restore each lockfile-only pin. Installing it rewrites its range in `package.json`, so put `package.json` back and re-sync:
 
