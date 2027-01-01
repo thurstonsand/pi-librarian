@@ -1,11 +1,12 @@
 # SMOKE.md
 
-Live verification runs for the librarian, executed 2026-07-03 against pi v0.80.2 with
-`pi -e ./extensions/librarian.ts`.
+Live verification runs for the librarian, executed 2026-07-03 against pi v0.80.2. The `pi`
+commands load the extension from its current path, `src/pi/librarian.ts`. Prompts, captured
+output, and the one-off script in section 5 keep the paths and tool names of the day they ran.
 
 ## 1. Librarian tool — known-repo deep dive (flow A)
 
-Non-interactive: `pi -p --no-session -e ./extensions/librarian.ts "Use the librarian tool to
+Non-interactive: `pi -p --no-session -e ./src/pi/librarian.ts "Use the librarian tool to
 research: how does drizzle-orm implement prepared statements for the Cloudflare D1 driver?"`
 
 The librarian checked out `drizzle-team/drizzle-orm` (blob-less clone), grepped and read on the
@@ -66,7 +67,7 @@ In the same TUI session:
 - Prompt: "Use the search_repos tool directly (not the librarian) to find the 3 most starred Rust
   web frameworks" → main agent called `search_repos` itself and answered (dioxus/yew/rocket) —
   no subagent run.
-- Killed the pi process entirely, resumed with `pi -ne -e ./extensions/librarian.ts -c`:
+- Killed the pi process entirely, resumed with `pi -ne -e ./src/pi/librarian.ts -c`:
   - `/librarian status` → `Librarian tools attached: …` (state restored from the session entry)
   - main agent successfully called `search_repos` again (`topic:terminal language:rust` →
     alacritty) — the tools are genuinely active after restart, not just flagged.
@@ -100,7 +101,7 @@ This verifies the Octokit client path for raw file reads, directory reads, repos
 Also executed pi itself inside tmux, attaching the raw librarian tools first and asking the model to call the tools directly:
 
 ```bash
-pi -p --mode json --no-session -e ./extensions/librarian.ts \
+pi -p --mode json --no-session -e ./src/pi/librarian.ts \
   '/librarian on' \
   'Use the attached librarian tools directly, not the librarian subagent. Call search_repos for repo:octokit/rest.js limit 1, read_github_file with owner octokit, repo rest.js, path package.json, and search_github_code for pattern Octokit in repos [{owner: octokit, repo: rest.js}] limit 1. Report concise evidence.'
 ```
@@ -200,7 +201,7 @@ Removed: the web tools they existed for are built in (section 8), and runs load 
 
 ## 8. Web tools
 
-Carried from pi-web-tools 0.4.3's smoke checklist, against `pi -e ./extensions/librarian.ts`:
+Carried from pi-web-tools 0.4.3's smoke checklist, against `pi -e ./src/pi/librarian.ts`:
 
 - `web_fetch` a GitHub README URL.
 - `web_fetch` a GitHub file URL.

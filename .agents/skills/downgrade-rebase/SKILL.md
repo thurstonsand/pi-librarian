@@ -55,7 +55,7 @@ git show "$TARGET":package.json | jq '{dependencies, devDependencies}'
 
 - **Exact range**: the range is exactly the pinned version. A clean merge takes `main`'s new range whenever `main` bumped that line and the pin commit did not touch it, which drops the pin without a conflict.
 - **Override**: `overrides` holds the pinned version.
-- **Direct pin without a narrowed range**: if `main`'s range no longer admits the pinned version, narrow it to exact now. A direct dependency cannot take an `overrides` entry.
+- **Direct pin without a narrowed range**: if `main`'s range no longer admits the pinned version, narrow it to exact now. If a transitive dependent still nests a newer copy, add an `overrides` entry with the same exact version.
 
 Done when every row enforced in `package.json` matches its pinned version.
 
